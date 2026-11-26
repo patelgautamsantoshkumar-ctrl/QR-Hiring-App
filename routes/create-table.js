@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { getClient } = require('../util'); // Use './util' if util.js is inside routes/
+const { getClient } = require('../util'); 
 
 
 async function createTable() {
