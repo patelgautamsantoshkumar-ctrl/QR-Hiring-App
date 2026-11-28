@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { getClient } = require('../util'); // Use './util' if util.js is inside routes/
+const { getClient } = require('../util');
 
 
 async function createTable() {
@@ -63,7 +63,10 @@ async function createTable() {
             name VARCHAR(255) NOT NULL,
             email VARCHAR(255) UNIQUE NOT NULL,
             password_hash VARCHAR(255) NOT NULL,
-            role VARCHAR(255) NOT NULL,
+            is_store_manager BOOLEAN NOT NULL DEFAULT FALSE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            department VARCHAR(255) NOT NULL,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
             store_id INTEGER NOT NULL REFERENCES Store(id)  ON DELETE CASCADE ON UPDATE CASCADE
         );
   `;
@@ -77,6 +80,7 @@ async function createTable() {
         city VARCHAR(255) NOT NULL,
         state VARCHAR(255) NOT NULL,
         provance VARCHAR(255) NOT NULL,
+        country VARCHAR(255) NOT NULL,
         postal_code VARCHAR(255) NOT NULL
         
     )`;
@@ -97,3 +101,4 @@ async function createTable() {
 
 }
 
+module.exports = createTable;
