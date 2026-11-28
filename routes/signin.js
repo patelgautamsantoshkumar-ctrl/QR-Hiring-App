@@ -20,7 +20,7 @@ router.post('/', async function(req, res) {
              return res.status(404).send('No such email found.')
          }
 
-         if( result.rows[0].password_hash != password_hash){
+         if( result.rows[0].password_hash !== password_hash){
              return res.status(401).send('password is incorrect')
          }
 
