@@ -12,9 +12,11 @@
     "dotenv": "^18.0.10",
     "express": "~4.16.1",
     "http-errors": "~1.6.3",
+    "jsonwebtoken": "^9.0.3",
     "morgan": "~1.9.1",
     "pg": "^8.23.1",
-    "pug": "2.0.0-beta11"
+    "pug": "2.0.0-beta11",
+    "zod": "^4.6.7"
   },
   "description": "",
   "main": "app.js",

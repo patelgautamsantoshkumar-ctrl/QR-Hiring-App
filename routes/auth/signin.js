@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 require('dotenv').config();
-const { getClient } = require('../util');
+const { getClient } = require('../../config/db');
 
 router.get('/', async function(req, res) {
     res.render('signin',{title: 'Signin'});
