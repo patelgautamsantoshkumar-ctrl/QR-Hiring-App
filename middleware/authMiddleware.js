@@ -47,6 +47,7 @@ async function authMiddleware(req, res, next) {
         }
 
         req.user = manager;
+        console.log(req.user);
         next();
 
     } catch (err) {
