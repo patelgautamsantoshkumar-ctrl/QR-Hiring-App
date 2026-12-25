@@ -9,4 +9,19 @@ async function findmanagerByEmail(email) {
         throw err;
     }
 }
-module.exports = {findmanagerByEmail};
+
+
+async function findmanagerById(id) {
+    try{const result = await pool.query(
+        'SELECT m.id m.is_store_manager m.store_id m.is_active s.org_id' +
+        ' FROM manager m' +
+        'JOIN store s ON m.store_id= s.id ' +
+        'WHERE id = $1',[id]);
+        return result.row[0];
+    } catch (err){
+        console.log("Error finding manager by id ", err);
+        throw err;
+    }
+}
+
+module.exports = {findmanagerByEmail , findmanagerById};
