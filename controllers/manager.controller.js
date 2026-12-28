@@ -1,6 +1,8 @@
 
-const {findmanagerByEmail} = require('../model/manager.model');
+const {findmanagerByEmail,isactive} = require('../model/manager.model');
+const {storeRefreshTokenhashed} = require('../model/refreshTokenhashed');
 const { signinSchema } = require('../validators/managerValidator');
+const crypto = require('node:crypto');
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
@@ -23,6 +25,11 @@ async function signin(req, res) {
                 message: 'Invalid email or password',
             })
         }
+        if(!manager.is_active){
+            return res.status(403).send({
+                message: 'Access disabled',
+            })
+        }
         const isValid = await bcrypt.compare(password, manager.password_hash)
 
         if(!isValid){
@@ -30,14 +37,44 @@ async function signin(req, res) {
                 message: 'Invalid EMAIL or password',
             })
         };
+        const sessionId = crypto.randomUUID()
         const token = jwt.sign(
-        {sub: String(manager.id)},
-        process.env.JWT_SECRET
+            {sub: String(manager.id),sessionId:sessionId},
+            process.env.JWT_SECRET,
+            { expiresIn: '15m' }
         )
 
+
+        const refreshToken = jwt.sign(
+            {sub: String(manager.id), sessionId:sessionId},
+            process.env.JWT_RESECRET,
+            { expiresIn: '3d' }
+        )
+        const hashed_token = crypto.createHash('sha256').update(refreshToken).digest('hex');
+        await storeRefreshTokenhashed(sessionId,manager.id,hashed_token);
+
+        res.cookie('refreshToken', refreshToken,{
+
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict', // or 'lax' for top-level navigations
+            maxAge: 3 * 24 * 60 * 60 * 1000, //3d
+            path: '/',
+
+        });
+
+
+        res.cookie('access_token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict', // or 'lax' for top-level navigations
+            maxAge: 15 * 60 * 1000, // milliseconds (15 min)
+            path: '/',
+        });
+
         return res.status(200).send({
-            message: 'Successfully Sign in',
-            token,
+            message: 'Successfully Sign in'
+
         })
     }catch(err){
         console.log(err);

@@ -1,15 +1,10 @@
 const jwt = require('jsonwebtoken');
-const { findmanagerById } = require('../model/manager.model');
+
+const {findValidSession} = require('../model/session.model');
 async function authMiddleware(req, res, next) {
-    const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return res.status(401).json({
-            error: 'No valid token provided'
-        });
-    }
 
-    const token = authHeader.split(' ')[1];
+    const token = req.cookies.access_token;
     if (!token) {
         return res.status(401).json({
             error: 'No token provided',
@@ -25,7 +20,7 @@ async function authMiddleware(req, res, next) {
         });
     }
 
-    if (!decoded) {
+    if (!decoded?.sub || !decoded?.sessionId) {
         return res.status(401).json({
             error: 'Invalid token',
         })
@@ -33,11 +28,11 @@ async function authMiddleware(req, res, next) {
 
 
     try {
-        const manager = await findmanagerById(decoded.sub);
+        const manager = await findValidSession(decoded.sessionId, decoded.sub);
 
         if (!manager) {
             return res.status(401).json({
-                error: 'Account not found'
+                error: 'Invalid or expired session'
             });
         }
         if (!manager.is_active) {
@@ -46,8 +41,10 @@ async function authMiddleware(req, res, next) {
             });
         }
 
+
+
         req.user = manager;
-        console.log(req.user);
+        req.sessionId = decoded.sessionId;
         next();
 
     } catch (err) {

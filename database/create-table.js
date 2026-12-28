@@ -77,6 +77,16 @@ async function createTable() {
             postal_code VARCHAR(20) NOT NULL
         );
     `;
+    const createSessionTable = `
+    CREATE TABLE IF NOT EXISTS Session (
+        id SERIAL PRIMARY KEY,
+        manager_id INTEGER NOT NULL REFERENCES Manager(id) ON DELETE CASCADE,
+        refresh_token_hash VARCHAR(255) NOT NULL UNIQUE,
+        created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+        expired_at TIMESTAMPTZ DEFAULT (CURRENT_TIMESTAMP + INTERVAL '3 days') NOT NULL,
+        lastactivity TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+        is_revoked BOOLEAN NOT NULL DEFAULT FALSE
+    )`
 
     try {
         await client.query(createAdminTable);
@@ -85,6 +95,7 @@ async function createTable() {
         await client.query(createApplicantsTable);
         await client.query(createManagersTable);
         await client.query(createAddressTable);
+        await client.query(createSessionTable);
         console.log('All tables created successfully.');
     } catch (err) {
         console.error('Error creating tables:', err);

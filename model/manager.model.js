@@ -24,4 +24,14 @@ async function findmanagerById(id) {
     }
 }
 
-module.exports = {findmanagerByEmail , findmanagerById};
+async function isactive(id) {
+    try{const result = await pool.query(
+        `SELECT is_active FROM manager WHERE m.id = $1`,[id]
+    )
+        return result.rows[0];
+    }catch(err){
+        console.log("Error finding manager by id ", err);
+    }
+}
+
+module.exports = {findmanagerByEmail , findmanagerById,isactive};
