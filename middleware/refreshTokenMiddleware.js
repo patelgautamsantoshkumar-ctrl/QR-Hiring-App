@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 const crypto = require('node:crypto');
-const { findValidSession}  = require('../model/session.model');
+const { findValidSession}  = require('../model/sessions.model');
 async function refreshTokenMiddleware(req, res, next){
     const refreshToken = req.cookies.refreshToken;
     if (!refreshToken) {
@@ -27,10 +27,10 @@ async function refreshTokenMiddleware(req, res, next){
         const session = await findValidSession(sessionId, managerId);
 
         if (!session) {
-            return res.status(401).send("Malformed refresh token");
+            return res.status(401).send("Invalid or expired session");
         }
         if (hashed_token !== session.refresh_token_hash) {
-            return res.status(401).send("Malformed refresh token");
+            return res.status(401).send("Invalid or expired session");
         }
 
 
@@ -38,18 +38,6 @@ async function refreshTokenMiddleware(req, res, next){
             return res.status(403).send("Access denied");
         }
 
-        const token = jwt.sign(
-            {sub: String(managerId), sessionId: sessionId},
-            process.env.JWT_SECRET,
-            {expiresIn: '15m'}
-        )
-        res.cookie('access_token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 15 * 60 * 1000,
-            path: '/'
-        });
         req.user = {
             id: session.manager_id,
             is_active: session.is_active,

@@ -1,6 +1,6 @@
 
 const {findmanagerByEmail,isactive} = require('../model/manager.model');
-const {storeRefreshTokenhashed} = require('../model/refreshTokenhashed');
+const {storeRefreshTokenhashed} = require('../model/sessions.model');
 const { signinSchema } = require('../validators/managerValidator');
 const crypto = require('node:crypto');
 const bcrypt = require("bcrypt");
@@ -36,7 +36,7 @@ async function signin(req, res) {
             return res.status(401).send({
                 message: 'Invalid EMAIL or password',
             })
-        };
+        }
         const sessionId = crypto.randomUUID()
         const token = jwt.sign(
             {sub: String(manager.id),sessionId:sessionId},
@@ -51,7 +51,7 @@ async function signin(req, res) {
             { expiresIn: '3d' }
         )
         const hashed_token = crypto.createHash('sha256').update(refreshToken).digest('hex');
-        await storeRefreshTokenhashed(sessionId,manager.id,hashed_token);
+        const a=  await storeRefreshTokenhashed(sessionId,manager.id,hashed_token);
 
         res.cookie('refreshToken', refreshToken,{
 

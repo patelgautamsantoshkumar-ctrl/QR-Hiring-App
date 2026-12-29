@@ -79,7 +79,7 @@ async function createTable() {
     `;
     const createSessionTable = `
     CREATE TABLE IF NOT EXISTS Session (
-        id SERIAL PRIMARY KEY,
+        id VARCHAR(255) PRIMARY KEY,
         manager_id INTEGER NOT NULL REFERENCES Manager(id) ON DELETE CASCADE,
         refresh_token_hash VARCHAR(255) NOT NULL UNIQUE,
         created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,

@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const {findValidSession} = require('../model/session.model');
+const {findValidSession} = require('../model/sessions.model');
 async function authMiddleware(req, res, next) {
 
 
