@@ -1,6 +1,6 @@
 
 const {findmanagerByEmail,isactive} = require('../model/manager.model');
-const {storeRefreshTokenhashed} = require('../model/sessions.model');
+const {storeRefreshTokenhashed,revokeSession} = require('../model/sessions.model');
 const { signinSchema } = require('../validators/managerValidator');
 const crypto = require('node:crypto');
 const bcrypt = require("bcrypt");
@@ -83,4 +83,25 @@ async function signin(req, res) {
         })
     }
 }
-module.exports ={signin}
+async function signout(req, res) {
+    const sessionId = req.sessionId;
+    const userid = req.user.id;
+    try {
+         await revokeSession(sessionId, userid);
+    }catch(err){
+        console.log(err);
+    }
+
+    const cookieOptions = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/'
+    };
+    res.clearCookie('refreshToken',cookieOptions);
+    res.clearCookie('access_token',cookieOptions);
+    res.status(200).send({
+        message: 'Successfully Sign out'
+    })
+}
+module.exports ={signin, signout}

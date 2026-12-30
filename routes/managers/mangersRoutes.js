@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { signin } = require('../../controllers/manager.controller.js');
+const { signin, signout } = require('../../controllers/manager.controller.js');
 const { authMiddleware } = require('../../middleware/authMiddleware');
 const {refreshTokenMiddleware} = require("../../middleware/refreshTokenMiddleware");
 const refresh = require("../../controllers/refresh.controller");
@@ -14,5 +14,5 @@ router.get('/test', authMiddleware, (req, res) => {
     });
 });
 router.post('/refresh', refreshTokenMiddleware, refresh);
-
+router.post('/signout', refreshTokenMiddleware,signout )
 module.exports = router;

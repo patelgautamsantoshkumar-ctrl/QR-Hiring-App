@@ -46,5 +46,16 @@ async function findValidSession(sessionId, managerId){
         console.log(err);
     }
 }
-
-module.exports = {findrefreshtokenbySessionId,storeRefreshTokenhashed,findValidSession};
+async function revokeSession(sessionId, managerId){
+    try{
+        const result = await pool.query(
+            `UPDATE session 
+            SET is_revoked = TRUE
+            WHERE id=$1 AND manager_id=$2`,[sessionId, managerId]
+        )
+        return result.rowCount > 0;
+    }catch(err){
+        console.log(err);
+    }
+}
+module.exports = {findrefreshtokenbySessionId,storeRefreshTokenhashed,findValidSession,revokeSession,};
