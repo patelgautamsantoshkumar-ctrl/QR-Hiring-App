@@ -1,16 +1,47 @@
 #!/usr/bin/env node
 
-/**
- * Module dependencies.
- */
+require('dotenv').config();
 
-var app = require('../app');
-var debug = require('debug')('qr:server');
-var http = require('http');
+const app = require('../app');
+const debug = require('debug')('qr:server');
+const http = require('http');
+const { ConnectRedis, DisconnectRedis } = require('../config/redis');
 
-/**
- * Get port from environment and store in Express.
- */
+const port = normalizePort(process.env.PORT || '3000');
+app.set('port', port);
+
+const server = http.createServer(app);
+
+server.on('error', onError);
+server.on('listening', onListening);
+
+async function startServer() {
+  try {
+    await ConnectRedis();
+    server.listen(port);
+  } catch (err) {
+    console.error('Server startup failed:', err);
+    process.exit(1);
+  }
+}
+
+function shutdown() {
+  console.log('Shutting down server...');
+
+  server.close(async () => {
+    try {
+      await DisconnectRedis();
+    } catch (err) {
+      console.error('Redis shutdown failed:', err);
+      process.exitCode = 1;
+    }
+  });
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
+
+startServer();
 
 var port = normalizePort(process.env.PORT || '3000');
 app.set('port', port);
